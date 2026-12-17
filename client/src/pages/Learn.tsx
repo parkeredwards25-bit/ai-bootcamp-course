@@ -387,37 +387,39 @@ export function QuizPage() {
             }
           }}
         >
-          {payload.questions.map((question) => (
-            <fieldset className="panel" key={question.index} style={{ marginBottom: "0.8rem" }}>
-              <legend>
-                <strong>
+          <div className="quiz-list">
+            {payload.questions.map((question) => (
+              <section className="quiz-question" key={question.index} aria-labelledby={`q-label-${question.index}`}>
+                <p className="quiz-prompt" id={`q-label-${question.index}`}>
                   {question.index + 1}. {question.prompt}
-                </strong>
-              </legend>
-              {question.choices.map((choice, choiceIndex) => (
-                <label className={`choice ${answers[question.index] === choiceIndex ? "selected" : ""}`} key={choice}>
-                  <input
-                    type="radio"
-                    name={`q-${question.index}`}
-                    checked={answers[question.index] === choiceIndex}
-                    onChange={() => {
-                      const next = [...answers];
-                      next[question.index] = choiceIndex;
-                      setAnswers(next);
-                    }}
-                  />
-                  {choice}
-                </label>
-              ))}
-              {result ? (
-                <p className={result.grade.results[question.index]?.correct ? "banner ok" : "banner warn"}>
-                  {result.grade.results[question.index]?.correct ? "Correct. " : `The answer we were looking for: ${result.grade.results[question.index]?.answer}. `}
-                  {result.grade.results[question.index]?.explanation}{" "}
-                  <Link to={`/lessons/${question.lessonSlug}`}>Review the lesson</Link>
                 </p>
-              ) : null}
-            </fieldset>
-          ))}
+                <div className="quiz-options" role="radiogroup" aria-labelledby={`q-label-${question.index}`}>
+                  {question.choices.map((choice, choiceIndex) => (
+                    <label className={`choice ${answers[question.index] === choiceIndex ? "selected" : ""}`} key={choice}>
+                      <input
+                        type="radio"
+                        name={`q-${question.index}`}
+                        checked={answers[question.index] === choiceIndex}
+                        onChange={() => {
+                          const next = [...answers];
+                          next[question.index] = choiceIndex;
+                          setAnswers(next);
+                        }}
+                      />
+                      {choice}
+                    </label>
+                  ))}
+                  {result ? (
+                    <p className={result.grade.results[question.index]?.correct ? "banner ok" : "banner warn"}>
+                      {result.grade.results[question.index]?.correct ? "Correct. " : `The answer we were looking for: ${result.grade.results[question.index]?.answer}. `}
+                      {result.grade.results[question.index]?.explanation}{" "}
+                      <Link to={`/lessons/${question.lessonSlug}`}>Review the lesson</Link>
+                    </p>
+                  ) : null}
+                </div>
+              </section>
+            ))}
+          </div>
           <button className="btn primary" type="submit">
             {result ? "Submit again" : "Submit checkpoint"}
           </button>

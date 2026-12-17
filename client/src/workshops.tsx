@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { findWorkshop, moduleUnlocked } from "@shared/course.ts";
 import { formatHours, money } from "@shared/format.ts";
@@ -49,7 +49,7 @@ import {
 } from "@shared/workshops.ts";
 import { ApiError, api } from "./api.ts";
 import { useCourse } from "./context.tsx";
-import { CopyButton, ErrorNote, Field, NotFound, useTitle } from "./ui.tsx";
+import { CopyButton, ErrorNote, Field, NotFound, scrollCourseToTop, useTitle } from "./ui.tsx";
 
 function useAutosave(data: unknown, armed: boolean, save: (data: unknown) => Promise<void>) {
   const saveRef = useRef(save);
@@ -113,6 +113,9 @@ function Shell({
   children: ReactNode;
   aside?: ReactNode;
 }) {
+  useLayoutEffect(() => {
+    scrollCourseToTop();
+  }, [step]);
   return (
     <div className="page">
       <p className="kicker">Workshop</p>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import type { Block } from "@shared/blocks.ts";
 import { COURSE, hasFullAccess } from "@shared/course.ts";
@@ -52,6 +52,30 @@ export function usePrintMode(mode: "certificate" | "playbook" | null) {
   }, [mode]);
 }
 
+/** Reset the window and any scrolled course pane so the next part opens at the top. */
+export function scrollCourseToTop() {
+  const root = document.documentElement;
+  const previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  const main = document.getElementById("main");
+  const nodes: Array<Element | null> = [document.scrollingElement, root, document.body, main];
+  let parent = main?.parentElement ?? null;
+  while (parent) {
+    nodes.push(parent);
+    parent = parent.parentElement;
+  }
+  for (const node of nodes) {
+    if (node) node.scrollTop = 0;
+  }
+  if (main) {
+    for (const node of main.querySelectorAll<HTMLElement>("*")) {
+      if (node.scrollTop > 0) node.scrollTop = 0;
+    }
+  }
+  root.style.scrollBehavior = previous;
+}
+
 export function Layout() {
   const { ready, user, progress, notice } = useCourse();
   const purchased = hasFullAccess(user);
@@ -59,6 +83,9 @@ export function Layout() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   useEffect(() => setOpen(false), [location.pathname]);
+  useLayoutEffect(() => {
+    scrollCourseToTop();
+  }, [location.pathname]);
 
   return (
     <>
