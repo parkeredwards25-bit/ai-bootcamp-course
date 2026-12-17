@@ -28,7 +28,7 @@ databases:
   - name: harborline-db
     plan: free
     region: oregon
-    postgresMajorVersion: "16"
+    postgresMajorVersion: "18"
     databaseName: harborline
     user: harborline
     # Internal connections only. The web service uses the private connection string.
